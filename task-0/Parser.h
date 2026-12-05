@@ -4,14 +4,17 @@
 #include <list>
 #include <string>
 
+using std::list;
+using std::string;
+
 class Parser
 {
 public:
-    std::list<std::string> parseLine(const std::string& line) const; // берем строку -> в список слов
+    list<string> parseLine(string line); //строка -> слова в нижнем
 
 private:
-    bool isWordChar(char c) const;
-    std::string toLower(std::string word) const;
+    bool isWordChar(char c);
+    string toLower(string word);
 };
 
 #endif //TASK0_PARSER_H

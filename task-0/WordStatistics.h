@@ -15,7 +15,7 @@ struct WordStat
 class WordStatistics
 {
 public:
-    explicit WordStatistics(const WordCount& wordCount); //строим таблицу из счетчиков
+    explicit WordStatistics(WordCount wordCount); //строим таблицу из счетчиков
 
     const std::vector<WordStat>& getStats() const;
 

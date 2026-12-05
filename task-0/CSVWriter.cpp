@@ -1,30 +1,44 @@
 #include "CSVWriter.h"
-#include <fstream>
 #include <iomanip>
 
-CSVWriter::CSVWriter(const std::string& fileName)
-    : fileName_(fileName)
+CSVWriter::CSVWriter(string filePath)
+    : filePath_(filePath)
 {
 }
 
-bool CSVWriter::write(const WordStatistics& statistics) const
+void CSVWriter::open()
 {
-    std::ofstream fout(fileName_);
-    if (!fout.is_open())
+    file_.open(filePath_);
+}
+
+void CSVWriter::write(const WordStatistics& statistics)
+{
+    if (!file_.is_open())
     {
-        return false;
+        return;
     }
 
-    fout << "Word, Count, Frequency (%)" << std::endl;
-    fout << std::fixed << std::setprecision(2);
+    file_ << "Word, Count, Frequency (%)" << std::endl;
+    file_ << std::fixed << std::setprecision(2);
 
-    const std::vector<WordStat>& stats = statistics.getStats(); //табличка
+    const std::vector<WordStat>& stats = statistics.getStats();
     for (int i = 0; i < stats.size(); i++)
     {
-        fout << stats[i].word << ", "
-             << stats[i].count << ", "
-             << stats[i].percent << std::endl;
+        file_ << stats[i].word << ", "
+              << stats[i].count << ", "
+              << stats[i].percent << std::endl;
     }
+}
 
-    return true;
+void CSVWriter::close()
+{
+    if (file_.is_open())
+    {
+        file_.close();
+    }
+}
+
+bool CSVWriter::isOpen()
+{
+    return file_.is_open();
 }

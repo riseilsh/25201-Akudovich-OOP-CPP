@@ -4,18 +4,21 @@
 #include <map>
 #include <string>
 
+using std::map;
+using std::string;
+
 class WordCount
 {
 public:
     WordCount();
 
-    void add(const std::string& word);
+    void add(string word);
 
-    const std::map<std::string, int>& getCounts() const;
-    int getTotal() const;
+    map<string, int> getCounts();
+    int getTotal();
 
 private:
-    std::map<std::string, int> counts_; // слово, кол-во появленрия
+    map<string, int> counts_; // слово, кол-во появленрия
     int total_;
 };
 

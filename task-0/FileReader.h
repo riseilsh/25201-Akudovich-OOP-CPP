@@ -1,18 +1,26 @@
 #ifndef TASK0_FILEREADER_H
 #define TASK0_FILEREADER_H
 
-#include <list>
+#include <fstream>
 #include <string>
+
+using std::string;
 
 class FileReader
 {
 public:
-    explicit FileReader(const std::string& fileName); //имя файла принимаем
+    FileReader(string filePath);
 
-    bool read(std::list<std::string>& lines) const; //заполняем строчками
+    void open();
+    string next();
+    bool hasNext();
+    void close();
+    void reset();
+    bool isOpen();
 
 private:
-    std::string fileName_;
+    string filePath_;
+    std::ifstream file_;
 };
 
 #endif //TASK0_FILEREADER_H

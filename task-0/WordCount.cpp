@@ -5,18 +5,18 @@ WordCount::WordCount()
 {
 }
 
-void WordCount::add(const std::string& word)
+void WordCount::add(string word)
 {
     counts_[word]++;
     total_++;
 }
 
-const std::map<std::string, int>& WordCount::getCounts() const
+map<string, int> WordCount::getCounts()
 {
     return counts_;
 }
 
-int WordCount::getTotal() const
+int WordCount::getTotal()
 {
     return total_;
 }

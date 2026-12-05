@@ -16,12 +16,19 @@ int main(int argc, char* argv[])
     }
 
     FileReader reader(argv[1]);
-    std::list<std::string> lines;
-    if (!reader.read(lines))
+    reader.open();
+    if (!reader.isOpen())
     {
         std::cout << "Cannot open input file" << std::endl;
         return 1;
     }
+
+    std::list<std::string> lines;
+    while (reader.hasNext())
+    {
+        lines.push_back(reader.next());
+    }
+    reader.close();
 
     Parser parser; //получаем слова
     WordCount wordCount; //счетчик
@@ -41,11 +48,14 @@ int main(int argc, char* argv[])
     WordStatistics statistics(wordCount); //таблица с частотой
 
     CSVWriter writer(argv[2]); //записываем
-    if (!writer.write(statistics))
+    writer.open();
+    if (!writer.isOpen())
     {
         std::cout << "Cannot open output file" << std::endl;
         return 1;
     }
+    writer.write(statistics);
+    writer.close();
 
     return 0;
 }

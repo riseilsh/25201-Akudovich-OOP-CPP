@@ -1,9 +1,9 @@
 #include "Parser.h"
 
-std::list<std::string> Parser::parseLine(const std::string& line) const
+list<string> Parser::parseLine(string line)
 {
-    std::list<std::string> words;
-    std::string word = "";
+    list<std::string> words;
+    string word = "";
 
     for (int i = 0; i < line.length(); i++)
     {
@@ -26,7 +26,7 @@ std::list<std::string> Parser::parseLine(const std::string& line) const
     return words;
 }
 
-bool Parser::isWordChar(char c) const
+bool Parser::isWordChar(char c)
 {
     return (c >= 'a' && c <= 'z')
         || (c >= 'A' && c <= 'Z')
@@ -34,7 +34,7 @@ bool Parser::isWordChar(char c) const
         || (c < 0);
 }
 
-std::string Parser::toLower(std::string word) const
+string Parser::toLower(string word)
 {
     for (int i = 0; i < word.length(); i++)
     {

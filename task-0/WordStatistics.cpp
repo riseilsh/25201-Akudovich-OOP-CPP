@@ -1,11 +1,12 @@
 #include "WordStatistics.h"
 
-WordStatistics::WordStatistics(const WordCount& wordCount)
+WordStatistics::WordStatistics(WordCount wordCount)
 {
     int total = wordCount.getTotal();
+    std::map<std::string, int> counts = wordCount.getCounts();
 
-    std::map<std::string, int>::const_iterator it;
-    for (it = wordCount.getCounts().begin(); it != wordCount.getCounts().end(); it++)
+    std::map<std::string, int>::iterator it;
+    for (it = counts.begin(); it != counts.end(); it++)
     {
         WordStat stat;
         stat.word = it->first;

@@ -1,23 +1,40 @@
 #include "FileReader.h"
-#include <fstream>
+#include <cstdio>
 
-FileReader::FileReader(const std::string& fileName)
-    : fileName_(fileName)
+FileReader::FileReader(string filePath)
+    : filePath_(filePath)
 {
 }
 
-bool FileReader::read(std::list<std::string>& lines) const
+void FileReader::open()
 {
-    std::ifstream fin(fileName_);
-    if (!fin.is_open())
-    {
-        return false;
-    }
+    file_.open(filePath_);
+}
 
-    std::string line;
-    while (std::getline(fin, line))
-    {
-        lines.push_back(line);
-    }
-    return true;
+string FileReader::next()
+{
+    string line;
+    std::getline(file_, line);
+    return line;
+}
+
+bool FileReader::hasNext()
+{
+    return file_.peek() != EOF;
+}
+
+void FileReader::close()
+{
+    file_.close();
+}
+
+void FileReader::reset()
+{
+    file_.clear();
+    file_.seekg(0); //каретку в начало
+}
+
+bool FileReader::isOpen()
+{
+    return file_.is_open();
 }
