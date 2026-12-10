@@ -1,5 +1,4 @@
 #include "CSVWriter.h"
-#include <iomanip>
 
 CSVWriter::CSVWriter(string filePath)
     : filePath_(filePath)
@@ -11,23 +10,25 @@ void CSVWriter::open()
     file_.open(filePath_);
 }
 
-void CSVWriter::write(const WordStatistics& statistics)
+void CSVWriter::write(list<string> row)
 {
     if (!file_.is_open())
     {
         return;
     }
 
-    file_ << "Word, Count, Frequency (%)" << std::endl;
-    file_ << std::fixed << std::setprecision(2);
-
-    const std::vector<WordStat>& stats = statistics.getStats();
-    for (int i = 0; i < stats.size(); i++)
+    bool first = true;
+    list<string>::iterator it;
+    for (it = row.begin(); it != row.end(); it++)
     {
-        file_ << stats[i].word << ", "
-              << stats[i].count << ", "
-              << stats[i].percent << std::endl;
+        if (!first)
+        {
+            file_ << ", ";
+        }
+        file_ << *it;
+        first = false;
     }
+    file_ << std::endl;
 }
 
 void CSVWriter::close()

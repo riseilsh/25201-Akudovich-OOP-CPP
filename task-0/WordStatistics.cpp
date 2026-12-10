@@ -1,44 +1,55 @@
 #include "WordStatistics.h"
 
-WordStatistics::WordStatistics(WordCount wordCount)
+WordStatistics::WordStatistics()
+    : total_(0)
 {
-    int total = wordCount.getTotal();
-    std::map<std::string, int> counts = wordCount.getCounts();
+}
 
-    std::map<std::string, int>::iterator it;
-    for (it = counts.begin(); it != counts.end(); it++)
+void WordStatistics::add(string word)
+{
+    counts_[word]++;
+    total_++;
+}
+
+int WordStatistics::getTotal()
+{
+    return total_;
+}
+
+vector<WordStat> WordStatistics::getStats()
+{
+    vector<WordStat> stats; //локальная таблица
+
+    map<string, int>::iterator it;//теперь пойдем по собственному словарю counts_
+    for (it = counts_.begin(); it != counts_.end(); it++)
     {
         WordStat stat;
         stat.word = it->first;
         stat.count = it->second;
         stat.percent = 0;
-        if (total > 0)
+        if (total_ > 0)
         {
-            stat.percent = stat.count * 100.0 / total;
+            stat.percent = stat.count * 100.0 / total_;
         }
-        stats_.push_back(stat);
+        stats.push_back(stat);
     }
 
-    sortByCount();
+    sortByCount(stats);
+    return stats;
 }
 
-const std::vector<WordStat>& WordStatistics::getStats() const
+void WordStatistics::sortByCount(vector<WordStat>& stats) //сортируем переданный вектор, а не копию
 {
-    return stats_;
-}
-
-void WordStatistics::sortByCount()
-{
-    int n = stats_.size();
+    int n = stats.size();
     for (int i = 0; i < n; i++)
     {
         for (int j = 0; j < n - 1 - i; j++)
         {
-            if (stats_[j].count < stats_[j + 1].count)
+            if (stats[j + 1].count > stats[j].count)
             {
-                WordStat tmp = stats_[j];
-                stats_[j] = stats_[j + 1];
-                stats_[j + 1] = tmp;
+                WordStat tmp = stats[j];
+                stats[j] = stats[j + 1];
+                stats[j + 1] = tmp;
             }
         }
     }

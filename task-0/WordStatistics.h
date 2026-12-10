@@ -1,13 +1,17 @@
 #ifndef TASK0_WORDSTATISTICS_H
 #define TASK0_WORDSTATISTICS_H
 
+#include <map>
 #include <string>
 #include <vector>
-#include "WordCount.h"
+
+using std::map;
+using std::string;
+using std::vector;
 
 struct WordStat
 {
-    std::string word;
+    string word;
     int count;
     double percent;
 };
@@ -15,14 +19,17 @@ struct WordStat
 class WordStatistics
 {
 public:
-    explicit WordStatistics(WordCount wordCount); //строим таблицу из счетчиков
+    WordStatistics(); //пустая статистика
 
-    const std::vector<WordStat>& getStats() const;
+    void add(string word);
+    int getTotal();
+    vector<WordStat> getStats(); //собираем таблицу и возвращаем ее копией
 
 private:
-    void sortByCount();
+    void sortByCount(vector<WordStat>& stats); //теперь сортирует вектор, переданный по ссылке
 
-    std::vector<WordStat> stats_;
+    map<string, int> counts_;
+    int total_;
 };
 
 #endif //TASK0_WORDSTATISTICS_H

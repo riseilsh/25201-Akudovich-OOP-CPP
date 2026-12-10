@@ -1,9 +1,10 @@
+#include <iomanip>
 #include <iostream>
 #include <list>
+#include <sstream>
 #include <string>
 #include "FileReader.h"
 #include "Parser.h"
-#include "WordCount.h"
 #include "WordStatistics.h"
 #include "CSVWriter.h"
 
@@ -31,7 +32,7 @@ int main(int argc, char* argv[])
     reader.close();
 
     Parser parser; //получаем слова
-    WordCount wordCount; //счетчик
+    WordStatistics statistics;
 
     std::list<std::string>::iterator lineIt;
     for (lineIt = lines.begin(); lineIt != lines.end(); lineIt++)
@@ -41,11 +42,9 @@ int main(int argc, char* argv[])
         std::list<std::string>::iterator wordIt;
         for (wordIt = words.begin(); wordIt != words.end(); wordIt++)
         {
-            wordCount.add(*wordIt); //заносим слово в счетчик
+            statistics.add(*wordIt); //заносим слово в счетчик
         }
     }
-
-    WordStatistics statistics(wordCount); //таблица с частотой
 
     CSVWriter writer(argv[2]); //записываем
     writer.open();
@@ -54,7 +53,26 @@ int main(int argc, char* argv[])
         std::cout << "Cannot open output file" << std::endl;
         return 1;
     }
-    writer.write(statistics);
+
+    std::list<std::string> header;
+    header.push_back("Word");
+    header.push_back("Count");
+    header.push_back("Frequency (%)");
+    writer.write(header);
+
+    std::vector<WordStat> stats = statistics.getStats(); //берем готовую таблицу
+    for (int i = 0; i < stats.size(); i++)
+    {
+        std::ostringstream percent;
+        percent << std::fixed << std::setprecision(2) << stats[i].percent;
+
+        std::list<std::string> row;
+        row.push_back(stats[i].word);
+        row.push_back(std::to_string(stats[i].count));
+        row.push_back(percent.str());
+        writer.write(row);
+    }
+
     writer.close();
 
     return 0;
