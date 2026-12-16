@@ -1,6 +1,5 @@
 #include <iostream>
 #include <stdexcept>
-
 #include "BitArray.h"
 
 int main() {

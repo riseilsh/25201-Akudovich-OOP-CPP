@@ -149,8 +149,8 @@ private:
     void reserveWords(int words);        // grow the buffer to at least the given number of words
     bool getBit(int i) const;            // no checks
     void setBit(int i, bool val);        // no checks
-    void checkIndex(int i) const;
-    void checkSize(const BitArray& b) const;
+    void checkIndex(int i) const;        // invalid index -> std::out_of_range
+    void checkSize(const BitArray& b) const;  // different sizes -> std::invalid_argument
 };
 
 /// Negation of operator==.

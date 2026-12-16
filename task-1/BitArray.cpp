@@ -1,5 +1,4 @@
 #include "BitArray.h"
-
 #include <stdexcept>
 
 BitArray::BitArray() : data_(nullptr), size_(0), capacity_(0) {
@@ -24,7 +23,7 @@ BitArray::BitArray(int num_bits, unsigned long value)
     }
 }
 
-BitArray::BitArray(const BitArray& b)
+BitArray::BitArray(const BitArray& b) //конструктор копирования
     : data_(nullptr), size_(0), capacity_(0) {
     int words = wordCount(b.size_);
     if (words > 0) {
@@ -51,24 +50,24 @@ void BitArray::swap(BitArray& b) {
     b.capacity_ = tmp_capacity;
 }
 
-BitArray& BitArray::operator=(const BitArray& b) {
+BitArray& BitArray::operator=(const BitArray& b) { // присваивание: временная копия, меняем себя с ней местами
     BitArray tmp(b);
     swap(tmp);
     return *this;
 }
 
-int BitArray::wordCount(int num_bits) {
+int BitArray::wordCount(int num_bits) { //сколько слов надо
     return num_bits / BITS + (num_bits % BITS != 0 ? 1 : 0);
 }
 
-void BitArray::trim() {
+void BitArray::trim() { //обнуление лишних битов
     int rest = size_ % BITS;
     if (rest != 0) {
         data_[size_ / BITS] &= (1UL << rest) - 1;
     }
 }
 
-void BitArray::reserveWords(int words) {
+void BitArray::reserveWords(int words) { //увеличиваем буфер до words слов
     if (words <= capacity_) {
         return;
     }
@@ -82,11 +81,11 @@ void BitArray::reserveWords(int words) {
     capacity_ = words;
 }
 
-bool BitArray::getBit(int i) const {
+bool BitArray::getBit(int i) const { //читаем бит без проверки
     return ((data_[i / BITS] >> (i % BITS)) & 1UL) != 0;
 }
 
-void BitArray::setBit(int i, bool val) {
+void BitArray::setBit(int i, bool val) { //записываем без проверки
     unsigned long mask = 1UL << (i % BITS);
     if (val) {
         data_[i / BITS] |= mask;
@@ -95,7 +94,7 @@ void BitArray::setBit(int i, bool val) {
     }
 }
 
-void BitArray::checkIndex(int i) const {
+void BitArray::checkIndex(int i) const { //проверка индекса
     if (i < 0 || i >= size_) {
         throw std::out_of_range("bit index out of range");
     }
