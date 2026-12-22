@@ -60,14 +60,14 @@ int BitArray::wordCount(int num_bits) { //сколько слов надо
     return num_bits / BITS + (num_bits % BITS != 0 ? 1 : 0);
 }
 
-void BitArray::trim() { //обнуление лишних битов
+void BitArray::trim() { //обнуление лишних битов в последнем слове
     int rest = size_ % BITS;
     if (rest != 0) {
         data_[size_ / BITS] &= (1UL << rest) - 1;
     }
 }
 
-void BitArray::reserveWords(int words) { //увеличиваем буфер до words слов
+void BitArray::reserveWords(int words) { //увеличиваем буфер минимум до words слов
     if (words <= capacity_) {
         return;
     }
@@ -81,11 +81,11 @@ void BitArray::reserveWords(int words) { //увеличиваем буфер д�
     capacity_ = words;
 }
 
-bool BitArray::getBit(int i) const { //читаем бит без проверки
+bool BitArray::getBit(int i) const { //читаем бит без проверки (слово позиция)
     return ((data_[i / BITS] >> (i % BITS)) & 1UL) != 0;
 }
 
-void BitArray::setBit(int i, bool val) { //записываем без проверки
+void BitArray::setBit(int i, bool val) { //записываем бит без проверки
     unsigned long mask = 1UL << (i % BITS);
     if (val) {
         data_[i / BITS] |= mask;
@@ -100,7 +100,7 @@ void BitArray::checkIndex(int i) const { //проверка индекса
     }
 }
 
-void BitArray::checkSize(const BitArray& b) const {
+void BitArray::checkSize(const BitArray& b) const { //проверка размеров
     if (size_ != b.size_) {
         throw std::invalid_argument("arrays have different sizes");
     }
@@ -111,7 +111,7 @@ void BitArray::resize(int num_bits, bool value) {
         throw std::invalid_argument("negative size");
     }
     int old_size = size_;
-    if (num_bits < old_size) {
+    if (num_bits < old_size) { // 1. массив уменьшается (слова вне размера обнуляем)
         int new_words = wordCount(num_bits);
         int old_words = wordCount(old_size);
         for (int i = new_words; i < old_words; i++) {
@@ -121,7 +121,7 @@ void BitArray::resize(int num_bits, bool value) {
         trim();
         return;
     }
-    reserveWords(wordCount(num_bits));
+    reserveWords(wordCount(num_bits)); // 2. массив растет или не меняется (уведичиваем буфер при необ)
     size_ = num_bits;
     if (value) {
         for (int i = old_size; i < num_bits; i++) {
@@ -130,14 +130,14 @@ void BitArray::resize(int num_bits, bool value) {
     }
 }
 
-void BitArray::clear() {
+void BitArray::clear() { // освобождаем память
     delete[] data_;
     data_ = nullptr;
     size_ = 0;
     capacity_ = 0;
 }
 
-void BitArray::push_back(bool bit) {
+void BitArray::push_back(bool bit) { //добавляем бит в конец
     if (wordCount(size_ + 1) > capacity_) {
         int new_capacity = capacity_ == 0 ? 1 : capacity_ * 2;
         reserveWords(new_capacity);
@@ -148,6 +148,7 @@ void BitArray::push_back(bool bit) {
     }
 }
 
+//побитовые операции
 BitArray& BitArray::operator&=(const BitArray& b) {
     checkSize(b);
     int words = wordCount(size_);
@@ -175,6 +176,7 @@ BitArray& BitArray::operator^=(const BitArray& b) {
     return *this;
 }
 
+//сдвиги
 BitArray BitArray::operator<<(int n) const {
     if (n < 0) {
         throw std::invalid_argument("negative shift");
@@ -184,8 +186,8 @@ BitArray BitArray::operator<<(int n) const {
         return result;
     }
     int words = wordCount(size_);
-    int wordShift = n / BITS;
-    int bitShift = n % BITS;
+    int wordShift = n / BITS; //колво слов сдвига
+    int bitShift = n % BITS; //колво битов сдвига внутри слова
     for (int i = words - 1; i >= wordShift; i--) {
         unsigned long w = data_[i - wordShift] << bitShift;
         if (bitShift > 0 && i - wordShift >= 1) {
@@ -217,7 +219,7 @@ BitArray BitArray::operator>>(int n) const {
     }
     return result;
 }
-
+//массив меняется
 BitArray& BitArray::operator<<=(int n) {
     *this = *this << n;
     return *this;
@@ -228,13 +230,13 @@ BitArray& BitArray::operator>>=(int n) {
     return *this;
 }
 
-BitArray& BitArray::set(int n, bool val) {
+BitArray& BitArray::set(int n, bool val) { //установить n в val
     checkIndex(n);
     setBit(n, val);
     return *this;
 }
 
-BitArray& BitArray::set() {
+BitArray& BitArray::set() { //установить все биты в true
     int words = wordCount(size_);
     for (int i = 0; i < words; i++) {
         data_[i] = ~0UL;
@@ -243,11 +245,11 @@ BitArray& BitArray::set() {
     return *this;
 }
 
-BitArray& BitArray::reset(int n) {
+BitArray& BitArray::reset(int n) { // сброс n в false
     return set(n, false);
 }
 
-BitArray& BitArray::reset() {
+BitArray& BitArray::reset() { // тут все
     int words = wordCount(size_);
     for (int i = 0; i < words; i++) {
         data_[i] = 0;
@@ -255,7 +257,7 @@ BitArray& BitArray::reset() {
     return *this;
 }
 
-bool BitArray::any() const {
+bool BitArray::any() const { //наличие хотя бы одной единицы
     int words = wordCount(size_);
     for (int i = 0; i < words; i++) {
         if (data_[i] != 0) {
@@ -265,11 +267,11 @@ bool BitArray::any() const {
     return false;
 }
 
-bool BitArray::none() const {
+bool BitArray::none() const { //отсутствие единиц
     return !any();
 }
 
-BitArray BitArray::operator~() const {
+BitArray BitArray::operator~() const { //инверсия, возвращаем копию
     BitArray result(*this);
     int words = wordCount(size_);
     for (int i = 0; i < words; i++) {
@@ -279,7 +281,7 @@ BitArray BitArray::operator~() const {
     return result;
 }
 
-int BitArray::count() const {
+int BitArray::count() const { //подсчет единичных бит
     int result = 0;
     int words = wordCount(size_);
     for (int i = 0; i < words; i++) {
@@ -292,12 +294,12 @@ int BitArray::count() const {
     return result;
 }
 
-BitArray::reference BitArray::operator[](int i) {
+BitArray::reference BitArray::operator[](int i) { //конст, возврщ посредника, через которого можно писать
     checkIndex(i);
     return reference(*this, i);
 }
 
-bool BitArray::operator[](int i) const {
+bool BitArray::operator[](int i) const { //не конст, только чтение значения бита
     checkIndex(i);
     return getBit(i);
 }
@@ -310,7 +312,7 @@ bool BitArray::empty() const {
     return size_ == 0;
 }
 
-std::string BitArray::to_string() const {
+std::string BitArray::to_string() const { //строка из 0 и 1
     std::string result;
     result.reserve(size_);
     for (int i = 0; i < size_; i++) {
@@ -319,7 +321,7 @@ std::string BitArray::to_string() const {
     return result;
 }
 
-bool operator==(const BitArray& a, const BitArray& b) {
+bool operator==(const BitArray& a, const BitArray& b) { //равенство
     if (a.size_ != b.size_) {
         return false;
     }
@@ -336,6 +338,7 @@ bool operator!=(const BitArray& a, const BitArray& b) {
     return !(a == b);
 }
 
+//бинарные & | ^
 BitArray operator&(const BitArray& b1, const BitArray& b2) {
     BitArray result(b1);
     result &= b2;
@@ -354,25 +357,25 @@ BitArray operator^(const BitArray& b1, const BitArray& b2) {
     return result;
 }
 
-BitArray::reference::reference(BitArray& arr, int index)
+BitArray::reference::reference(BitArray& arr, int index) // конструктор, с каким индексом и массивом работаем
     : arr_(arr), index_(index) {
 }
 
-BitArray::reference& BitArray::reference::operator=(bool x) {
+BitArray::reference& BitArray::reference::operator=(bool x) { //записываем значение в бит
     arr_.set(index_, x);
     return *this;
 }
 
-BitArray::reference& BitArray::reference::operator=(const reference& x) {
+BitArray::reference& BitArray::reference::operator=(const reference& x) { //читаем значение х и записываемв наш бит
     arr_.set(index_, static_cast<bool>(x));
     return *this;
 }
 
-BitArray::reference::operator bool() const {
+BitArray::reference::operator bool() const { //читаем бит
     return static_cast<const BitArray&>(arr_)[index_];
 }
 
-BitArray::reference& BitArray::reference::flip() {
+BitArray::reference& BitArray::reference::flip() { //читаем и записываем обратное значение
     arr_.set(index_, !static_cast<bool>(*this));
     return *this;
 }

@@ -18,21 +18,21 @@ int main() {
     bool bit = arr[3];
     std::cout << std::boolalpha << bit << std::endl;   // true
 
-    std::cout << "count = " << arr.count() << std::endl;
-    std::cout << "<<2: " << (arr << 2).to_string() << std::endl;
-    std::cout << ">>1: " << (arr >> 1).to_string() << std::endl;
-    std::cout << "~: " << (~arr).to_string() << std::endl;
+    std::cout << "count = " << arr.count() << std::endl; //3
+    std::cout << "<<2: " << (arr << 2).to_string() << std::endl; //00101100
+    std::cout << ">>1: " << (arr >> 1).to_string() << std::endl; //01100000
+    std::cout << "~: " << (~arr).to_string() << std::endl; //01001111
 
     arr.push_back(true);
-    std::cout << "push_back: " << arr.to_string() << std::endl;
+    std::cout << "push_back: " << arr.to_string() << std::endl; //101100001
 
     arr.resize(4);
-    std::cout << "resize(4): " << arr.to_string() << std::endl;
+    std::cout << "resize(4): " << arr.to_string() << std::endl; //1011
 
-    BitArray other(4, 3);
-    std::cout << "and: " << (arr & other).to_string() << std::endl;
-    std::cout << "or:  " << (arr | other).to_string() << std::endl;
-    std::cout << "xor: " << (arr ^ other).to_string() << std::endl;
+    BitArray other(4, 3); //1011 и 1100
+    std::cout << "and: " << (arr & other).to_string() << std::endl; //1000
+    std::cout << "or:  " << (arr | other).to_string() << std::endl; //1111
+    std::cout << "xor: " << (arr ^ other).to_string() << std::endl; //0111
 
     try {
         bool x = arr[10];
