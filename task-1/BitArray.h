@@ -147,8 +147,8 @@ private:
     static int wordCount(int num_bits);  // words needed to hold num_bits bits
     void trim();                         // zero the unused bits of the last used word
     void reserveWords(int words);        // grow the buffer to at least the given number of words
-    bool getBit(int i) const;            // no checks
-    void setBit(int i, bool val);        // no checks
+    bool getBit(int i) const;            // read with no index checks
+    void setBit(int i, bool val);        // write with no index checks
     void checkIndex(int i) const;        // invalid index -> std::out_of_range
     void checkSize(const BitArray& b) const;  // different sizes -> std::invalid_argument
 };

@@ -294,12 +294,12 @@ int BitArray::count() const { //подсчет единичных бит
     return result;
 }
 
-BitArray::reference BitArray::operator[](int i) { //конст, возврщ посредника, через которого можно писать
+BitArray::reference BitArray::operator[](int i) { //неконст, возврщ посредника, через которого можно писать
     checkIndex(i);
     return reference(*this, i);
 }
 
-bool BitArray::operator[](int i) const { //не конст, только чтение значения бита
+bool BitArray::operator[](int i) const { //конст, только чтение значения бита
     checkIndex(i);
     return getBit(i);
 }
